@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sujeeth Bare | Automotive engineer</title>
+<meta name="description" content="Sujeeth Bare, MS Automotive Engineering student at Clemson University (CU-ICAR). EV powertrain modeling, vehicle testing and controls. Drive the demos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #ffc61a;
+    --ink: #0e2238;
+    --white: #ffffff;
+    --sky: #bfe3f2;
+    --green: #1f7a54;
+    --coral: #ff8f66;
+    --drive: #e4470f;
+    --regen: #18a566;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--white); color: var(--ink); font: 400 1.125rem/1.55 Barlow, "Segoe UI", sans-serif; }
+  h1, h2, h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; margin: 0; line-height: .95; }
+  h2 { font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -.01em; text-wrap: balance; }
+  h3 { font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
+  p { margin: 0; max-width: 60ch; }
+  a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding-top: 22px; font-weight: 600; }
+  nav a { text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  nav button { margin-left: auto; }
+
+  button { font: 600 1.0625rem/1 Barlow, "Segoe UI", sans-serif; cursor: pointer; border-radius: 6px; padding: 14px 20px; border: 2px solid currentColor; background: transparent; color: inherit; }
+  button.quiet { padding: 8px 12px; font-size: 1rem; }
+
+  /* Scenes: text sits in the sky, controls sit in the ground */
+  .band { position: relative; overflow: hidden; }
+  .scene { display: block; margin-bottom: -2px; width: 100%; height: clamp(230px, 34vw, 430px); }
+  .ground { position: relative; color: var(--white); padding: 28px 0 64px; }
+  .intro { padding-top: 88px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 56px; align-items: end; }
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
+  .panel p + p { margin-top: 12px; }
+
+  .control label { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .control output { font-variant-numeric: tabular-nums; }
+  .control button { margin-top: 18px; }
+  input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 32px; margin: 6px 0 0; background: transparent; cursor: grab; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: currentColor; }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: currentColor; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); }
+  .live { font-size: 1.1875rem; font-weight: 500; margin-top: 14px; font-variant-numeric: tabular-nums; }
+
+  /* Hero */
+  .hero { background: var(--yellow); }
+  .hero .top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px 56px; align-items: end; padding-top: 32px; }
+  .hero h1 { font-weight: 800; font-size: clamp(4.5rem, 11vw, 9rem); line-height: .8; letter-spacing: -.02em; }
+  .hero .top p { font-size: 1.3125rem; line-height: 1.4; }
+  .hero .scene { height: clamp(230px, 27vw, 380px); }
+  .hero .ground { background: var(--ink); padding: 24px 0 40px; }
+  .dash { display: grid; grid-template-columns: auto 1fr auto; gap: 20px 48px; align-items: center; }
+  .speed { font: 800 5.5rem/.8 "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; min-width: 2.4ch; }
+  .speed small { font: 500 1.125rem Barlow, sans-serif; margin-left: 6px; }
+  .power { height: 14px; background: #2b4058; border-radius: 7px; position: relative; overflow: hidden; }
+  .power i { position: absolute; top: 0; bottom: 0; left: 33.3%; width: 0; background: var(--yellow); }
+  .power b { position: absolute; top: 0; bottom: 0; left: 33.3%; width: 2px; background: var(--white); }
+  .pedals { display: flex; gap: 12px; }
+  .pedals button { min-height: 60px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .pedals .go { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+  .pedals button.on { transform: translateY(3px); }
+
+  /* EV model */
+  #ev { background: var(--ink); color: var(--white); padding-bottom: 72px; }
+  #ev .plot { display: block; width: 100%; height: clamp(180px, 24vw, 300px); margin: 32px 0 28px; border-bottom: 2px solid var(--white); touch-action: pan-y; }
+  #ev line, #ev polyline { vector-effect: non-scaling-stroke; }
+
+  .test { background: var(--sky); }   .test .ground { background: #2a4a68; }
+  .platoon { background: #cbe7da; }   .platoon .ground { background: var(--green); }
+  .charge { background: var(--coral); } .charge .ground { background: var(--ink); }
+
+  /* Your photos and videos. Hidden until the files exist. */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 36px; }
+  .shots:empty { display: none; }
+  .shots button { padding: 0; border: 0; overflow: hidden; cursor: zoom-in; }
+  .shots img, .shots video { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; background: #000; border-radius: 6px; }
+  dialog { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 94vh; }
+  dialog::backdrop { background: rgba(8, 18, 30, .88); }
+  dialog img { display: block; max-width: 94vw; max-height: 84vh; }
+  dialog button { background: var(--white); color: var(--ink); margin-bottom: 10px; }
+
+  .plain { padding-top: 88px; }
+  .plain h2 { margin-bottom: 32px; }
+  .more { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 56px; }
+  .more p { margin-top: 8px; }
+
+  details { border-top: 2px solid var(--ink); }
+  details:last-of-type { border-bottom: 2px solid var(--ink); }
+  summary { display: grid; grid-template-columns: 1.1fr 1.3fr auto; gap: 4px 32px; align-items: baseline; padding: 20px 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: 2rem; }
+  summary:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  summary::after { content: "+"; grid-column: 4; font: 700 2rem/1 "Barlow Condensed", sans-serif; }
+  details[open] summary::after { content: "\2212"; }
+  details ul { margin: 0; padding: 0 0 26px 1.2em; max-width: 75ch; }
+  details li { margin-top: 8px; }
+
+  dl { margin: 0; display: grid; grid-template-columns: 220px 1fr; gap: 14px 32px; }
+  dt { font-weight: 600; } dd { margin: 0; }
+
+  .contact { background: var(--yellow); margin-top: 96px; padding: 80px 0; }
+  .contact .wrap { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: center; }
+  .contact h2 { max-width: 12ch; }
+  .contact .shots { margin: 0; width: 220px; }
+  .contact .shots img { aspect-ratio: 1; }
+  .links { list-style: none; padding: 0; margin: 0; font-size: 1.375rem; font-weight: 600; display: grid; gap: 8px; }
+
+  @media (max-width: 820px) {
+    .intro, .panel, .hero .top, .more { grid-template-columns: 1fr; }
+    .intro { padding-top: 60px; }
+    .dash { grid-template-columns: 1fr; }
+    .pedals button { flex: 1; }
+    summary { grid-template-columns: 1fr auto; }
+    summary > * { grid-column: 1; }
+    summary::after { grid-column: 2; grid-row: 1; }
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<!-- Shared drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="wheel"><circle r="28" fill="#0a1828"/><circle r="17" fill="#dfe7ec"/><path d="M-17 0H17M0-17V17M-12-12 12 12M12-12-12 12" stroke="#0a1828" stroke-width="3"/></g>
+    <path id="shell" d="M-150-30C-154-62-140-80-118-86L-84-119C-74-129-60-133-40-133L20-131C44-130 60-121 80-103L98-88C132-82 152-70 154-46L150-28Z"/>
+    <path id="glass" d="M-101-88-74-113C-68-119-58-121-42-121H-16V-86ZM-4-86V-121L18-120C34-119 46-113 58-103L77-86Z"/>
+    <g id="truck"><rect x="-58" y="-74" width="78" height="60" rx="3"/><path d="M25-62H43Q50-62 53-54L58-38V-14H25Z"/></g>
+  </defs>
+</svg>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a href="#ev">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a><a href="resume.pdf">Resume</a>
+      <button class="quiet" id="motion" type="button" aria-pressed="false">Pause motion</button>
+    </nav>
+    <div class="top">
+      <h1>Sujeeth<br>Bare</h1>
+      <p>I model EV powertrains, then test whether the real vehicle agrees. I'm an MS Automotive Engineering student at Clemson University (CU-ICAR), looking for a summer 2027 internship.</p>
+    </div>
+  </div>
+  <svg class="scene" id="heroScene" viewBox="0 0 1400 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="An electric car driving on a road. Its battery sends energy to the motor when accelerating and takes it back when slowing down.">
+    <g id="far"></g><g id="near"></g>
+    <rect y="330" width="1400" height="70" fill="#0e2238"/>
+    <g id="lane"></g>
+    <g transform="translate(700 344) scale(1.35)">
+      <g id="body">
+        <use href="#shell" fill="#fff"/><use href="#glass" fill="#0e2238"/>
+        <rect x="-58" y="-48" width="112" height="24" rx="4" fill="#0e2238"/>
+        <rect id="soc" x="-54" y="-44" width="104" height="16" rx="2" fill="#18a566"/>
+        <path d="M54-36H62V-72H88" fill="none" stroke="#c5d0d8" stroke-width="7"/>
+        <path id="flow" d="M54-36H62V-72H88" fill="none" stroke="#e4470f" stroke-width="5" stroke-dasharray="7 6"/>
+        <circle cx="100" cy="-72" r="11" fill="#0e2238"/><circle id="rotor" cx="100" cy="-72" r="5" fill="#c5d0d8"/>
+      </g>
+      <g transform="translate(-92 -28)"><use href="#wheel" class="w"/></g>
+      <g transform="translate(100 -28)"><use href="#wheel" class="w"/></g>
+    </g>
+  </svg>
+  <div class="ground"><div class="wrap dash">
+    <div class="speed"><span id="kmh">0</span><small>km/h</small></div>
+    <div>
+      <div class="power"><i id="bar"></i><b></b></div>
+      <p class="live" id="state">Hold Accelerate to drive</p>
+    </div>
+    <div class="pedals">
+      <button type="button" id="brake">Brake</button>
+      <button type="button" id="go" class="go">Accelerate</button>
+    </div>
+  </div></div>
+</header>
+
+<main>
+<section id="ev">
+  <div class="wrap">
+    <div class="intro">
+      <h2>How far does regen take an EV?</h2>
+      <p>I built a forward-facing EV model in MATLAB/Simulink and used it to size the motor, battery and gear ratios. Move the slider to recover more of the braking energy, shown in green.</p>
+    </div>
+    <svg class="plot" id="plot" viewBox="0 0 1180 130" preserveAspectRatio="none" role="img" aria-label="Speed over time for the NEDC drive cycle, peaking at 120 km/h, with braking sections in green">
+      <g id="brakes"></g><polyline id="trace" fill="none" stroke="#ffc61a" stroke-width="3" stroke-linejoin="round"/>
+      <line id="cursor" y1="0" y2="130" stroke="#fff" stroke-width="2" visibility="hidden"/>
+    </svg>
+    <div class="panel">
+      <div class="control">
+        <label for="regen"><span>Braking energy recovered</span><output id="regenOut"></output></label>
+        <input id="regen" type="range" min="0" max="80" value="50">
+        <p class="live" id="regenLive"></p>
+        <p class="live" id="reading">Touch or hover over the drive cycle to read the speed.</p>
+      </div>
+      <div>
+        <p>The Simulink model cuts regen by speed, torque and state of charge to protect the battery. It also searches motor efficiency maps for the best single and 2-speed gear ratios.</p>
+        <p>Battery cooling, motor cooling and cabin HVAC loads are included, because they cost range too.</p>
+      </div>
+    </div>
+    <div class="shots" data-name="ev"></div>
+  </div>
+</section>
+
+<section class="band test" id="testing">
+  <div class="wrap intro">
+    <h2>Shake a car until it tells you something</h2>
+    <p>On a four-post shaker at CU-ICAR, I found where a road car's body and wheels resonate. Sweep the frequency and watch each one take over.</p>
+  </div>
+  <svg class="scene" id="shakeScene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A car on shaker posts, with body and wheels moving by different amounts depending on frequency">
+    <g id="frf" transform="translate(300 28)"><path id="curveB" fill="none" stroke="#2a4a68" stroke-width="5"/><path id="curveW" fill="none" stroke="#2a4a68" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><line id="fCur" y1="0" y2="112" stroke="#e4470f" stroke-width="3"/></g>
+    <g transform="translate(600 62) scale(1.05)">
+      <g id="sBody"><use href="#shell" fill="#e4470f"/><use href="#glass" fill="#0e2238"/></g>
+      <g id="sWheels"><use href="#wheel" x="-92"/><use href="#wheel" x="100"/></g>
+      <g id="sPosts" fill="#2a4a68"><rect x="-128" width="72" height="10"/><rect x="64" width="72" height="10"/><rect x="-102" y="10" width="20" height="90"/><rect x="90" y="10" width="20" height="90"/></g>
+    </g>
+    <rect y="372" width="1200" height="30" fill="#2a4a68"/>
+  </svg>
+  <div class="ground"><div class="wrap">
+    <div class="panel">
+      <div class="control">
+        <label for="freq"><span>Shaker frequency</span><output id="freqOut"></output></label>
+        <input id="freq" type="range" min="0" max="100" value="41">
+        <p class="live" id="freqLive"></p>
+      </div>
+      <div>
+        <p>Measured results: body resonance near 2.5 Hz and wheel hop at 14.5 Hz. Curves above the car show body motion (solid) and wheel motion (dotted). The car moves in 10x slow motion.</p>
+        <p>I also ran modal hammer tests, coast-down and chassis-dyno work, and measured a kart's handling on track at up to 0.64 g.</p>
+      </div>
+    </div>
+    <div class="shots" data-name="testing"></div>
+  </div></div>
+</section>
+
+<section class="band platoon" id="platoon">
+  <div class="wrap intro">
+    <h2>One driver, three trucks</h2>
+    <p>I designed a leader and follower system where unmanned vehicles trail a single lead vehicle. Change the lead's speed and see whether the others keep their distance.</p>
+  </div>
+  <svg class="scene" id="platScene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Three trucks driving in a convoy, with the gaps between them shown in metres">
+    <g id="trees"></g>
+    <rect y="330" width="1200" height="70" fill="#1f7a54"/><rect y="318" width="1200" height="22" fill="#0e2238"/>
+    <g id="convoy"></g>
+  </svg>
+  <div class="ground"><div class="wrap">
+    <div class="panel">
+      <div class="control">
+        <label for="lead"><span>Lead truck target speed</span><output id="leadOut"></output></label>
+        <input id="lead" type="range" min="0" max="90" step="5" value="50">
+        <p class="live" id="gapLive"></p>
+        <button type="button" id="panic">Slam the brakes</button>
+      </div>
+      <div>
+        <p>The prototype's lead unit used a Raspberry Pi 4 with RPLidar for 360-degree mapping. Arduino followers held their spacing with ultrasonic and infrared sensors and encoder motor control.</p>
+        <p>The research was accepted at IEEE PESGRE'23.</p>
+      </div>
+    </div>
+    <div class="shots" data-name="platoon"></div>
+  </div></div>
+</section>
+
+<section class="band charge" id="charging">
+  <div class="wrap intro">
+    <h2>A highway that charges cars</h2>
+    <p>Passing traffic pushes air and presses on the road. This concept collects both, with wind turbines in the median and piezoelectrics in the road. Add traffic to charge faster.</p>
+  </div>
+  <svg class="scene" id="chScene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A highway with vertical wind turbines in the median, pressure strips in the road and an EV charging">
+    <g id="turbines"></g>
+    <rect y="316" width="1200" height="90" fill="#0e2238"/>
+    <g id="strips"></g><g id="traffic"></g>
+  </svg>
+  <div class="ground"><div class="wrap">
+    <div class="panel">
+      <div class="control">
+        <label for="traf"><span>Traffic</span><output id="trafOut"></output></label>
+        <input id="traf" type="range" min="0" max="8" value="3">
+        <p class="live" id="chLive"></p>
+      </div>
+      <div>
+        <p>I designed the energy harvesting architecture and built simulation models of its power output against the EV charging load.</p>
+        <p><a href="https://ieeexplore.ieee.org/document/10960904">Read the paper, IEEE ETIS 2025</a></p>
+      </div>
+    </div>
+    <div class="shots" data-name="charging"></div>
+  </div></div>
+</section>
+
+<section class="plain wrap" id="more">
+  <h2>More projects</h2>
+  <div class="more">
+    <div><h3>Battery digital twin</h3><p>Ongoing work at CU-ICAR: a Simulink battery model built for real-time, hardware-in-the-loop testing on OPAL-RT.</p></div>
+    <div><h3>Hybrid refuse truck</h3><p>A team powertrain project. I modeled the cabin HVAC, auxiliary, and battery and motor cooling loads in MATLAB.</p></div>
+    <div><h3>Remote fiber-laying vehicle</h3><p>A remotely driven vehicle that lays optical fiber over rough terrain. I worked on its communication, control and operator dashboard.</p></div>
+    <div><h3>Light the Lives</h3><p>An IEEE SIGHT community project to bring solar-powered electricity to a tribal area in India.</p></div>
+  </div>
+  <div class="shots" data-name="more"></div>
+</section>
+
+<section class="plain wrap" id="experience">
+  <h2>Experience</h2>
+  <details open><summary><h3>Decibel Labs</h3><span>Powertrain design and validation</span><span>Oct 2024 to Jul 2026</span></summary>
+    <ul><li>Built EV powertrain models in MATLAB/Simulink to validate range and performance</li><li>Sized traction motors, gear ratios and high-voltage battery packs</li><li>Compared simulations with real vehicle and dynamometer data, and characterized Li-ion cells</li></ul></details>
+  <details><summary><h3>iGowise Mobility</h3><span>E-powertrain systems engineer</span><span>Apr 2026 to Jul 2026</span></summary>
+    <ul><li>Contributed to converting a tilting vehicle's hydraulic lock to an electric actuator, including force sizing and actuator specifications</li><li>Supported motor controller integration, on-road validation and test cases for a dual-motor powertrain</li></ul></details>
+  <details><summary><h3>Gadgeon Smart Systems</h3><span>Hardware design engineer</span><span>Sep 2023 to Oct 2024</span></summary>
+    <ul><li>Wrote and ran validation tests for a two-channel AC EV charger through EVT and DVT</li><li>Led electrical verification of a DNA-based medical device, including environmental chamber and force testing</li><li>Tested the range of wireless and IoT systems across varied terrain</li></ul></details>
+  <details><summary><h3>Honda Cars India</h3><span>Intern</span><span>Sep 2022</span></summary>
+    <ul><li>Completed OEM-certified training in maintenance and root-cause troubleshooting</li><li>Worked hands-on with brakes, suspension and HVAC systems</li></ul></details>
+  <details><summary><h3>Team Influx, MACE</h3><span>Powertrain engineer</span><span>Mar 2022 to Jul 2022</span></summary>
+    <ul><li>Helped build the college's first electric ATV for the Autosport India Mega ATV 2022</li><li>Led powertrain modeling and architecture, with a focus on wiring harness design</li></ul></details>
+</section>
+
+<section class="plain wrap" id="skills">
+  <h2>Skills and education</h2>
+  <dl>
+    <dt>Programming and simulation</dt><dd>MATLAB/Simulink, Python, C/C++, RT-LAB</dd>
+    <dt>Test and design tools</dt><dd>Simcenter Testlab, NI DAQ, MoTeC i2, CANalyzer, Siemens NX, Altium Designer, KiCad</dd>
+    <dt>Protocols and standards</dt><dd>CAN, UDS, OBD-II, I2C, SPI, UART, Modbus RTU, ISO 26262</dd>
+    <dt>Methods</dt><dd>DFMEA, DVP&amp;R, HARA, V-Model, dyno testing, drive cycle validation</dd>
+    <dt>Master's</dt><dd>MS Automotive Engineering, Clemson University (CU-ICAR), 2026 to 2028, GPA 3.83/4.0</dd>
+    <dt>Bachelor's</dt><dd>B.Tech Electrical and Electronics Engineering, minor in Computer Science, MACE, Kerala, 2019 to 2023</dd>
+    <dt>Awards</dt><dd>F1 Engineer Scholarship, Carolyn Leighton Scholar 2021, IEEE APPEEC and YESIST 2021</dd>
+  </dl>
+</section>
+</main>
+
+<footer class="contact" id="contact"><div class="wrap">
+  <div class="shots" data-name="me"></div>
+  <h2>Need a powertrain or test engineer?</h2>
+  <ul class="links">
+    <li><a href="mailto:sujeetb@clemson.edu">sujeetb@clemson.edu</a></li>
+    <li><a href="https://www.linkedin.com/in/sujeethbare">LinkedIn</a></li>
+    <li><a href="https://github.com/SujeethBare">GitHub</a></li>
+    <li><a href="https://medium.com/@sujeethbare">Medium</a></li>
+    <li><a href="https://www.credly.com/users/sujeeth-b/badges">Credly badges</a></li>
+    <li><a href="resume.pdf">Resume (PDF)</a></li>
+  </ul>
+  <p>The demos on this page are simplified browser versions made for illustration.</p>
+</div></footer>
+
+<dialog id="zoom" aria-label="Photo"><form method="dialog"><button>Close</button></form><img alt=""></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+/* ---------- Hero: a small vehicle model you can drive ---------- */
+const hill = (w, h, c, y) => { let s = ""; for (let x = 0; x <= 1400 + w; x += w) s += `<path d="M${x} ${y}Q${x + w / 4} ${y - h} ${x + w / 2} ${y - h * .45}T${x + w} ${y}Z" fill="${c}"/>`; return s; };
+$("far").innerHTML = hill(700, 230, "#f5ad00", 332);
+let pylons = "";
+for (let x = 0; x <= 2100; x += 350) pylons += `<path d="M${x + 60} 330V150M${x + 30} 172H${x + 90}M${x + 38} 194H${x + 82}" stroke="#0e2238" stroke-width="5" fill="none"/><path d="M${x + 60} 174Q${x + 235} 226 ${x + 410} 174" stroke="#0e2238" stroke-width="2" fill="none"/>`;
+$("near").innerHTML = pylons;
+let dashes = ""; for (let x = 0; x < 1600; x += 100) dashes += `<rect x="${x}" y="368" width="54" height="7" fill="#fff"/>`;
+$("lane").innerHTML = dashes;
+
+const car = { v: 0, x: 0, used: 0, back: 0, flow: 0, spin: 0, pitch: 0 };
+let pedal = 0, auto = calm ? 0 : 3.2;              // the car pulls away once by itself, then rolls to a stop
+function hero(dt) {
+  auto = Math.max(0, auto - dt);
+  const p = pedal || (auto ? .7 : 0), m = 1580;
+  const drag = car.v > .05 ? .5 * 1.2 * .65 * car.v ** 2 + m * 9.81 * .01 : 0;
+  let f = p > 0 ? p * Math.min(7200, 80000 / Math.max(car.v, 1)) : car.v > .05 ? (p < 0 ? -m * 4 : -m * .9) : 0;
+  if (car.v > 40) f = Math.min(f, drag);
+  let kw = f * car.v / 1000;
+  if (kw < 0) kw = Math.max(kw, -40);               // regen limit; friction brakes do the rest
+  const a = (f - drag) / m;
+  car.v = Math.max(0, car.v + a * dt); if (p <= 0 && car.v < .08) car.v = 0;
+  if (kw > 0) car.used += kw / .88 * dt / 3.6; else car.back += -kw * .7 * dt / 3.6;   // Wh
+  car.x += car.v * dt * 34; car.spin += car.v * dt * 95; car.flow -= kw * dt * 2.2;
+  car.pitch += (clamp(-a * .55, -2.4, 2.4) - car.pitch) * Math.min(1, dt * 6);
+  $("far").setAttribute("transform", `translate(${-(car.x * .08 % 700)})`);
+  $("near").setAttribute("transform", `translate(${-(car.x * .35 % 350)})`);
+  $("lane").setAttribute("transform", `translate(${-(car.x % 100)})`);
+  document.querySelectorAll(".w").forEach(w => w.setAttribute("transform", `rotate(${car.spin % 360})`));
+  $("body").setAttribute("transform", `rotate(${car.pitch.toFixed(2)} 0 -28)`);
+  const regen = kw < -.3, on = Math.abs(kw) > .3;
+  $("flow").style.cssText = `stroke-dashoffset:${car.flow.toFixed(1)};stroke:${regen ? "#18a566" : "#e4470f"};opacity:${on ? 1 : 0}`;
+  $("kmh").textContent = Math.round(car.v * 3.6);
+  const bar = $("bar").style; bar.background = regen ? "#18a566" : "#ffc61a";
+  bar.width = Math.abs(kw) / 120 * 100 + "%"; bar.left = regen ? 33.3 - Math.abs(kw) / 1.2 + "%" : "33.3%";
+  $("state").textContent = kw > .3 ? `Motor using ${Math.round(kw)} kW` : regen ? `Regen returning ${Math.round(-kw)} kW to the battery`
+    : car.back > 1 ? `Stopped. Recovered ${Math.round(car.back)} of ${Math.round(car.used)} Wh used` : "Hold Accelerate to drive";
+}
+const press = (id, val) => {
+  const b = $(id), set = on => { pedal = on ? val : pedal === val ? 0 : pedal; if (on) { auto = 0; resume(); } b.classList.toggle("on", on); };
+  b.addEventListener("pointerdown", e => { b.setPointerCapture(e.pointerId); set(true); });
+  ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(n => b.addEventListener(n, () => set(false)));
+  b.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(true); } });
+  b.addEventListener("keyup", () => set(false));
+  b.addEventListener("contextmenu", e => e.preventDefault());
+};
+press("go", 1); press("brake", -1);
+
+/* ---------- EV model: energy over the NEDC drive cycle ---------- */
+const urban = [[0,0],[11,0],[15,15],[23,15],[28,0],[49,0],[61,32],[85,32],[96,0],[117,0],[143,50],[155,50],[163,35],[176,35],[188,0],[195,0]];
+const extra = [[0,0],[20,0],[61,70],[111,70],[119,50],[188,50],[201,70],[251,70],[286,100],[316,100],[336,120],[346,120],[380,0],[400,0]];
+const pts = [];
+for (let i = 0; i < 4; i++) urban.forEach(([t, v]) => pts.push([t + i * 195, v]));
+extra.forEach(([t, v]) => pts.push([t + 780, v]));
+const at = t => { let i = 1; while (i < pts.length - 1 && pts[i][0] < t) i++; const [a, u] = pts[i - 1], [b, w] = pts[i]; return b === a ? w : u + (w - u) * (t - a) / (b - a); };
+$("trace").setAttribute("points", pts.map(([t, v]) => t + "," + (129 - v)).join(" "));
+$("brakes").innerHTML = pts.slice(1).map(([t, v], i) => v < pts[i][1] ? `<polygon points="${pts[i][0]},130 ${pts[i][0]},${129 - pts[i][1]} ${t},${129 - v} ${t},130" fill="#18a566"/>` : "").join("");
+let drive = 0, brake = 0, dist = 0;
+for (let t = 0; t < 1180; t++) {
+  const v = at(t + .5) / 3.6, a = (at(t + 1) - at(t)) / 3.6;
+  const P = (1580 * a + (v ? 1580 * 9.81 * .01 + .5 * 1.2 * .65 * v * v : 0)) * v;
+  P > 0 ? drive += P / .88 : brake -= P; dist += v;
+}
+function regen() {
+  const r = +$("regen").value / 100, e = d => (drive - brake * d) / 3.6e6 / (dist / 1e5);
+  $("regenOut").textContent = Math.round(r * 100) + "%";
+  $("brakes").style.opacity = .15 + r * 1.05;
+  $("regenLive").textContent = `${e(r).toFixed(1)} kWh per 100 km, ${Math.round((e(0) / e(r) - 1) * 100)}% more range than with no regen`;
+}
+$("regen").addEventListener("input", regen); regen();
+$("plot").addEventListener("pointermove", e => {
+  const b = $("plot").getBoundingClientRect(), t = clamp((e.clientX - b.left) / b.width * 1180, 0, 1180);
+  $("cursor").setAttribute("x1", t); $("cursor").setAttribute("x2", t); $("cursor").setAttribute("visibility", "visible");
+  $("reading").textContent = `${Math.round(at(t))} km/h at ${Math.round(t)} seconds`;
+});
+
+/* ---------- Four-post shaker: quarter-car tuned to the measured resonances ---------- */
+const Q = { ms: 300, mu: 40, ks: 111000, kt: 221000, c: 2600 };
+function response(f) {                              // motion relative to the post, as [real, imaginary]
+  const w = 2 * Math.PI * f, mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const div = (a, b) => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+  const S = [Q.ks, w * Q.c], A = [Q.ks - Q.ms * w * w, w * Q.c], B = [Q.ks + Q.kt - Q.mu * w * w, w * Q.c];
+  const AB = mul(A, B), SS = mul(S, S), D = [AB[0] - SS[0], AB[1] - SS[1]];
+  return { body: div(mul(S, [Q.kt, 0]), D), wheel: div(mul(A, [Q.kt, 0]), D) };
+}
+const mag = z => Math.hypot(z[0], z[1]), fOf = s => .5 * Math.pow(50, s / 100);
+const curve = k => { let d = ""; for (let s = 0; s <= 100; s++) d += (s ? "L" : "M") + s * 6 + " " + (112 - 21 * mag(response(fOf(s))[k])).toFixed(1); return d; };
+$("curveB").setAttribute("d", curve("body")); $("curveW").setAttribute("d", curve("wheel"));
+let phase = 0;
+function shake(dt) {
+  const s = +$("freq").value, f = fOf(s), H = response(f); phase += 2 * Math.PI * f * .1 * dt;
+  const y = z => 9 * (z[0] * Math.cos(phase) - z[1] * Math.sin(phase)), post = y([1, 0]), wh = y(H.wheel), bo = y(H.body);
+  $("sPosts").setAttribute("transform", `translate(0 ${238 - post})`);
+  $("sWheels").setAttribute("transform", `translate(0 ${210 - wh})`);
+  $("sBody").setAttribute("transform", `translate(0 ${238 - bo})`);
+  $("fCur").setAttribute("x1", s * 6); $("fCur").setAttribute("x2", s * 6);
+}
+function shakeText() {
+  const f = fOf(+$("freq").value);
+  $("freqOut").textContent = f.toFixed(1) + " Hz";
+  $("freqLive").textContent = f < 1.5 ? "The whole car follows the post." : f < 4 ? "Body resonance: the body bounces more than the road does."
+    : f < 10 ? "The suspension is doing its job. The body is calming down." : f < 19 ? "Wheel hop: the wheels shake while the body stays still." : "Too fast for the body or the wheels to follow.";
+  if (paused) shake(0);
+}
+$("freq").addEventListener("input", shakeText);
+
+/* ---------- Platoon: followers hold a speed-dependent gap ---------- */
+let tr = ""; for (let x = 0; x <= 1500; x += 150) tr += `<path d="M${x + 40} 320V262" stroke="#0e2238" stroke-width="6"/><circle cx="${x + 40}" cy="${244 - x % 4 * 6}" r="${30 + x % 7 * 3}" fill="#5fb08c"/>`;
+$("trees").innerHTML = tr;
+$("convoy").innerHTML = [0, 1, 2].map(i => `<g class="tk"><use href="#truck" fill="${i ? "#fff" : "#e4470f"}"/><path d="M29-56H41L47-40H29Z" fill="#0e2238"/><g fill="#0a1828" stroke="#dfe7ec" stroke-width="4"><circle cx="-38" cy="-10" r="9"/><circle cx="-14" cy="-10" r="9"/><circle cx="40" cy="-10" r="9"/></g></g>`).join("")
+  + [0, 1].map(() => `<g class="gp"><path fill="none" stroke="#0e2238" stroke-width="3"/><text text-anchor="middle" font-family="Barlow, sans-serif" font-weight="600" font-size="22" fill="#0e2238"></text></g>`).join("");
+const tk = [0, 1, 2].map(i => ({ v: 50 / 3.6, x: -i * 35 })), U = 5, LEN = 116 / U;
+let hold = 0, treeX = 0;
+const want = v => 6 + .45 * v;
+tk[1].x = -(LEN + want(tk[0].v)); tk[2].x = 2 * tk[1].x;
+function platoon(dt) {
+  hold = Math.max(0, hold - dt);
+  const target = hold ? 0 : +$("lead").value / 3.6;
+  for (let n = 0; n < 4; n++) {
+    const h = dt / 4;
+    tk.forEach((k, i) => {
+      const gap = i ? tk[i - 1].x - k.x - LEN : 0;
+      const a = i ? 1.2 * (gap - want(k.v)) + 2.4 * (tk[i - 1].v - k.v) : (target - k.v) * 1.5;
+      k.a = clamp(a, hold && !i ? -7 : i ? -8 : -3, 2.5);
+    });
+    tk.forEach(k => { k.v = Math.max(0, k.v + k.a * h); k.x += k.v * h; });
+  }
+  treeX += tk[0].v * dt * 12; $("trees").setAttribute("transform", `translate(${-(treeX % 150)})`);
+  const g = document.querySelectorAll(".tk"), l = document.querySelectorAll(".gp"), px = k => 805 + (k.x - tk[0].x) * U;
+  tk.forEach((k, i) => g[i].setAttribute("transform", `translate(${px(k).toFixed(1)} 328)`));
+  const gaps = [0, 1].map(i => {
+    const a = px(tk[i + 1]) + 58, b = px(tk[i]) - 58, m = (b - a) / U;
+    l[i].children[0].setAttribute("d", `M${a} 236V250M${a} 243H${b}M${b} 236V250`);
+    l[i].children[1].setAttribute("x", (a + b) / 2); l[i].children[1].setAttribute("y", 226); l[i].children[1].textContent = m.toFixed(0) + " m";
+    return m;
+  });
+  $("leadOut").textContent = $("lead").value + " km/h";
+  $("gapLive").textContent = `Now at ${tk.map(k => Math.round(k.v * 3.6)).join(", ")} km/h from front to back. ` + (tk[0].v < .3 ? "All stopped, nobody touched." : "");
+}
+$("lead").addEventListener("input", () => { hold = 0; resume(); });
+$("panic").addEventListener("click", () => { hold = 5; resume(); });
+
+/* ---------- Charging highway ---------- */
+const TX = [330, 460, 590, 720], SX = [300, 380, 460, 540, 620, 700];
+$("turbines").innerHTML = TX.map(x => `<g transform="translate(${x} 0)"><path d="M0 318V60" stroke="#0e2238" stroke-width="7"/><path class="bl" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>`).join("")
+  + `<g transform="translate(845 318)"><rect x="-32" y="-120" width="52" height="120" rx="6" fill="#0e2238"/><rect x="-22" y="-108" width="32" height="68" fill="#2b4058"/><rect id="fill" x="-22" width="32" fill="#ffc61a"/></g>`;
+$("strips").innerHTML = SX.map(x => `<rect class="st" x="${x}" y="356" width="52" height="8" rx="3"/>`).join("");
+const COL = ["#fff", "#ffc61a", "#bfe3f2", "#e4470f"];
+$("traffic").innerHTML = Array.from({ length: 8 }, (_, i) => `<g class="cr"><use href="#shell" fill="${COL[i % 4]}"/><use href="#glass" fill="#0e2238"/><use href="#wheel" x="-92" y="-28"/><use href="#wheel" x="100" y="-28"/></g>`).join("");
+const cr = Array.from({ length: 8 }, (_, i) => i * 210), crEl = document.querySelectorAll(".cr"), stEl = document.querySelectorAll(".st"), blEl = document.querySelectorAll(".bl");
+let rot = 0, rate = 0, charge = 34;
+function highway(dt) {
+  const n = +$("traf").value; rate += (n / 8 - rate) * Math.min(1, dt * 1.2); rot += rate * 7 * dt;
+  const xs = [];
+  for (let i = 0; i < 8; i++) {
+    const old = cr[i]; cr[i] = (cr[i] + 330 * dt) % 1680;
+    const shown = i * 5 % 8 < n;                       // spreads cars out; they appear and leave off screen
+    if (cr[i] < old || crEl[i].dataset.on === undefined) crEl[i].dataset.on = shown ? 1 : 0;
+    if (!shown && cr[i] > 1440) crEl[i].dataset.on = 0;
+    const on = crEl[i].dataset.on === "1"; crEl[i].style.display = on ? "" : "none";
+    const x = cr[i] - 240; if (on) xs.push(x);
+    crEl[i].setAttribute("transform", `translate(${x.toFixed(1)} 362) scale(.52)`);
+  }
+  stEl.forEach((s, i) => s.setAttribute("fill", xs.some(x => Math.abs(x - SX[i] - 26) < 75) ? "#ffc61a" : "#3c5470"));
+  blEl.forEach((b, i) => b.setAttribute("d", [0, 1, 2].map(k => { const w = 44 * Math.cos(rot + i + k * 2.094); return `M0 70Q${(w * 1.9).toFixed(1)} 145 0 220`; }).join("")));
+  charge += rate * 9 * dt; if (charge >= 100) charge = 0;
+  $("fill").setAttribute("y", -40 - .68 * charge); $("fill").setAttribute("height", .68 * charge);
+  $("trafOut").textContent = ["None", "Very light", "Light", "Moderate", "Moderate", "Busy", "Busy", "Heavy", "Rush hour"][n];
+  $("chLive").textContent = n ? `Charger storage at ${Math.floor(charge)}%` : `No traffic, no energy. Storage stays at ${Math.floor(charge)}%`;
+}
+$("traf").addEventListener("input", () => resume());
+
+/* ---------- One clock runs whichever scene is on screen ---------- */
+let paused = calm, last = 0, raf = 0;
+const scenes = [["heroScene", hero], ["shakeScene", shake], ["platScene", platoon], ["chScene", highway]].map(([id, fn]) => ({ el: $(id), fn, on: false }));
+const seen = new IntersectionObserver(es => es.forEach(e => scenes.find(s => s.el === e.target).on = e.isIntersecting));
+scenes.forEach(s => { seen.observe(s.el); s.fn(0); });
+shakeText();
+function tick(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; scenes.forEach(s => s.on && s.fn(dt)); raf = requestAnimationFrame(tick); }
+function label() { $("motion").textContent = paused ? "Play motion" : "Pause motion"; $("motion").setAttribute("aria-pressed", paused); }
+function resume() { if (paused) { paused = false; label(); last = performance.now(); raf = requestAnimationFrame(tick); } }
+$("motion").addEventListener("click", () => { if (paused) resume(); else { paused = true; cancelAnimationFrame(raf); label(); } });
+label(); if (!paused) raf = requestAnimationFrame(tick);
+
+/* ---------- Photos and videos: upload files with these names next to index.html ----------
+   ev-1.jpg, ev-2.jpg, ev-3.jpg and ev.mp4. Same for testing, platoon, charging, more.
+   me-1.jpg is your own photo in the contact section. */
+document.querySelectorAll(".shots").forEach(box => {
+  const n = box.dataset.name, slots = n === "me" ? [1] : [1, 2, 3];
+  slots.forEach(i => {
+    const img = new Image(), b = document.createElement("button");
+    b.type = "button"; b.style.order = i; img.alt = n === "me" ? "Sujeeth Bare" : `Project photo ${i}`;
+    img.onload = () => { b.append(img); box.append(b); };
+    b.onclick = () => { const z = $("zoom"), p = z.querySelector("img"); p.src = img.src; p.alt = img.alt; z.showModal(); };
+    img.src = `${n}-${i}.jpg`;
+  });
+  if (n !== "me") { const v = document.createElement("video"); v.controls = true; v.preload = "metadata"; v.style.order = 4; v.onloadedmetadata = () => box.append(v); v.src = n + ".mp4"; }
+});
+</script>
+</body>
+</html>
